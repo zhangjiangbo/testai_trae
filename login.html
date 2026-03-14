@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#64748b',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        wechat: '#07C160',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    keyframes: {
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-5px)' },
+                            '75%': { transform: 'translateX(5px)' },
+                        }
+                    },
+                    animation: {
+                        shake: 'shake 0.3s ease-in-out',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex flex-col">
+    <div class="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-8">
+        <div class="w-full max-w-md">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all duration-300 hover:shadow-2xl">
+                <div class="px-6 py-8 sm:px-10 sm:py-10">
+                    <div class="text-center mb-8">
+                        <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-gray-800 mb-2">欢迎回来</h2>
+                        <p class="text-gray-500 text-[clamp(0.875rem,1vw,1rem)]">请选择登录方式</p>
+                    </div>
+
+                    <div class="flex mb-6 bg-gray-100 rounded-lg p-1">
+                        <button id="tabPassword" class="login-tab flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all bg-white text-primary shadow-sm">密码登录</button>
+                        <button id="tabPhone" class="login-tab flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all text-gray-600 hover:text-gray-800">验证码登录</button>
+                    </div>
+
+                    <div id="passwordLogin" class="login-form">
+                        <form id="loginForm" class="space-y-6">
+                            <div class="space-y-2">
+                                <label for="username" class="block text-sm font-medium text-gray-700">用户名/邮箱</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fa fa-user text-gray-400"></i>
+                                    </div>
+                                    <input type="text" id="username" name="username" class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-all" placeholder="请输入用户名或邮箱">
+                                    <div class="error-message hidden mt-1 text-sm text-danger">
+                                        <i class="fa fa-exclamation-circle mr-1"></i>
+                                        <span class="error-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label for="password" class="block text-sm font-medium text-gray-700">密码</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fa fa-lock text-gray-400"></i>
+                                    </div>
+                                    <input type="password" id="password" name="password" class="block w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-all" placeholder="请输入密码">
+                                    <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none">
+                                        <i class="fa fa-eye-slash"></i>
+                                    </button>
+                                    <div class="error-message hidden mt-1 text-sm text-danger">
+                                        <i class="fa fa-exclamation-circle mr-1"></i>
+                                        <span class="error-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <input id="remember" name="remember" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                                    <label for="remember" class="ml-2 block text-sm text-gray-700">记住我</label>
+                                </div>
+                                <div class="text-sm">
+                                    <a href="#" class="font-medium text-primary hover:text-primary/80 transition-colors">忘记密码?</a>
+                                </div>
+                            </div>
+
+                            <div>
+                                <button type="submit" id="loginBtn" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-md text-base font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transform hover:-translate-y-0.5 transition-all duration-200">
+                                    <span class="btn-text">登录</span>
+                                    <i class="fa fa-spinner fa-spin ml-2 hidden loading-icon"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="phoneLogin" class="login-form hidden">
+                        <form id="phoneLoginForm" class="space-y-6">
+                            <input type="hidden" id="csrfToken" name="csrfToken" value="">
+                            
+                            <div class="space-y-2">
+                                <label for="phoneNumber" class="block text-sm font-medium text-gray-700">手机号码</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="fa fa-mobile text-gray-400 text-lg"></i>
+                                    </div>
+                                    <input type="tel" id="phoneNumber" name="phoneNumber" class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-all" placeholder="请输入手机号码">
+                                    <div class="error-message hidden mt-1 text-sm text-danger">
+                                        <i class="fa fa-exclamation-circle mr-1"></i>
+                                        <span class="error-text"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label for="verifyCode" class="block text-sm font-medium text-gray-700">验证码</label>
+                                <div class="flex space-x-3">
+                                    <div class="relative flex-1">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fa fa-shield text-gray-400"></i>
+                                        </div>
+                                        <input type="text" id="verifyCode" name="verifyCode" class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none transition-all" placeholder="请输入验证码" maxlength="6">
+                                        <div class="error-message hidden mt-1 text-sm text-danger">
+                                            <i class="fa fa-exclamation-circle mr-1"></i>
+                                            <span class="error-text"></span>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="sendCodeBtn" class="px-4 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 whitespace-nowrap transition-all">
+                                        获取验证码
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center">
+                                <input id="agreeTerms" name="agreeTerms" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                                <label for="agreeTerms" class="ml-2 block text-sm text-gray-700">
+                                    我已阅读并同意<a href="#" class="text-primary hover:underline">服务条款</a>和<a href="#" class="text-primary hover:underline">隐私政策</a>
+                                </label>
+                            </div>
+
+                            <div>
+                                <button type="submit" id="phoneLoginBtn" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-md text-base font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transform hover:-translate-y-0.5 transition-all duration-200">
+                                    <span class="btn-text">登录</span>
+                                    <i class="fa fa-spinner fa-spin ml-2 hidden loading-icon"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="mt-8">
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-white text-gray-500">第三方登录</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <button type="button" id="wechatLoginBtn" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-md text-base font-medium text-white bg-wechat hover:bg-wechat/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-wechat transform hover:-translate-y-0.5 transition-all duration-200">
+                                <i class="fa fa-weixin mr-2 text-xl"></i>
+                                <span>微信登录</span>
+                            </button>
+
+                            <div id="wechatQrContainer" class="mt-6 hidden">
+                                <div class="border border-gray-200 rounded-lg p-4 text-center">
+                                    <div id="wechatQrCode" class="inline-block p-2 bg-white">
+                                        <div class="w-48 h-48 mx-auto flex items-center justify-center bg-gray-100 rounded">
+                                            <i class="fa fa-qrcode text-5xl text-gray-400"></i>
+                                        </div>
+                                    </div>
+                                    <p class="mt-3 text-sm text-gray-600">请使用微信扫码登录</p>
+                                    <div class="mt-2 text-xs text-gray-500">
+                                        <span id="qrTimer">二维码将在 <span class="font-medium text-primary">60</span> 秒后过期</span>
+                                        <button id="refreshQrBtn" class="ml-2 text-primary hover:underline">刷新</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-6">
+                <p class="text-sm text-gray-600">
+                    还没有账号？
+                    <a href="#" class="font-medium text-primary hover:text-primary/80 transition-colors">立即注册</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-4 text-center text-sm text-gray-500">
+        <p>© 2026 登录页面. 保留所有权利.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            generateCsrfToken();
+            
+            const tabPassword = document.getElementById('tabPassword');
+            const tabPhone = document.getElementById('tabPhone');
+            const passwordLogin = document.getElementById('passwordLogin');
+            const phoneLogin = document.getElementById('phoneLogin');
+            const wechatLoginBtn = document.getElementById('wechatLoginBtn');
+            const wechatQrContainer = document.getElementById('wechatQrContainer');
+            const refreshQrBtn = document.getElementById('refreshQrBtn');
+
+            tabPassword.addEventListener('click', function() {
+                switchLoginTab('password');
+            });
+
+            tabPhone.addEventListener('click', function() {
+                switchLoginTab('phone');
+            });
+
+            function switchLoginTab(tab) {
+                if (tab === 'password') {
+                    tabPassword.classList.add('bg-white', 'text-primary', 'shadow-sm');
+                    tabPassword.classList.remove('text-gray-600');
+                    tabPhone.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+                    tabPhone.classList.add('text-gray-600');
+                    passwordLogin.classList.remove('hidden');
+                    phoneLogin.classList.add('hidden');
+                    wechatQrContainer.classList.add('hidden');
+                } else {
+                    tabPhone.classList.add('bg-white', 'text-primary', 'shadow-sm');
+                    tabPhone.classList.remove('text-gray-600');
+                    tabPassword.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+                    tabPassword.classList.add('text-gray-600');
+                    phoneLogin.classList.remove('hidden');
+                    passwordLogin.classList.add('hidden');
+                    wechatQrContainer.classList.add('hidden');
+                }
+            }
+
+            wechatLoginBtn.addEventListener('click', function() {
+                if (wechatQrContainer.classList.contains('hidden')) {
+                    wechatQrContainer.classList.remove('hidden');
+                    initWechatLogin();
+                    this.innerHTML = '<i class="fa fa-times mr-2"></i> 关闭微信登录';
+                } else {
+                    wechatQrContainer.classList.add('hidden');
+                    this.innerHTML = '<i class="fa fa-weixin mr-2 text-xl"></i> <span>微信登录</span>';
+                }
+            });
+
+            refreshQrBtn.addEventListener('click', initWechatLogin);
+
+            function generateCsrfToken() {
+                const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => 
+                    ('0' + byte.toString(16)).slice(-2)).join('');
+                document.getElementById('csrfToken').value = token;
+            }
+
+            function initWechatLogin() {
+                const qrTimerSpan = document.querySelector('#qrTimer span');
+                qrTimerSpan.textContent = '60';
+                
+                simulateWechatQrCode();
+                
+                let countdown = 60;
+                const timer = setInterval(() => {
+                    countdown--;
+                    qrTimerSpan.textContent = countdown;
+                    if (countdown <= 0) {
+                        clearInterval(timer);
+                        document.getElementById('qrTimer').innerHTML = '<span class="text-danger">二维码已过期</span>';
+                    }
+                }, 1000);
+
+                setTimeout(() => {
+                    const isConfirmed = confirm('模拟微信扫码授权：是否确认登录？\n(实际环境中会自动检测微信授权结果)');
+                    if (isConfirmed) {
+                        showLoginSuccess('微信');
+                    }
+                }, 3000);
+            }
+
+            function simulateWechatQrCode() {
+                const qrContainer = document.getElementById('wechatQrCode');
+                qrContainer.innerHTML = '<div class="w-48 h-48 mx-auto flex items-center justify-center bg-gray-100 rounded"><i class="fa fa-qrcode text-5xl text-gray-400 animate-pulse"></i></div>';
+                
+                setTimeout(() => {
+                    qrContainer.innerHTML = '<img src="https://picsum.photos/id/180/200/200" alt="微信二维码" class="w-48 h-48 object-cover rounded">';
+                }, 1000);
+            }
+
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.innerHTML = type === 'password' ? '<i class="fa fa-eye-slash"></i>' : '<i class="fa fa-eye"></i>';
+            });
+
+            function showError(input, message) {
+                const formGroup = input.closest('.relative') || input.parentElement;
+                const errorElement = formGroup.querySelector('.error-message');
+                if (errorElement) {
+                    const errorText = errorElement.querySelector('.error-text');
+                    errorText.textContent = message;
+                    errorElement.classList.remove('hidden');
+                }
+                input.classList.add('border-danger');
+                input.classList.remove('border-gray-300');
+                input.classList.add('animate-shake');
+                setTimeout(() => input.classList.remove('animate-shake'), 300);
+            }
+
+            function hideError(input) {
+                const formGroup = input.closest('.relative') || input.parentElement;
+                const errorElement = formGroup.querySelector('.error-message');
+                if (errorElement) {
+                    errorElement.classList.add('hidden');
+                }
+                input.classList.remove('border-danger');
+                input.classList.add('border-gray-300');
+            }
+
+            function isValidEmail(email) {
+                const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+                return re.test(String(email).toLowerCase());
+            }
+
+            function isValidPhone(phone) {
+                const re = /^1[3-9]\d{9}$/;
+                return re.test(String(phone));
+            }
+
+            const form = document.getElementById('loginForm');
+            const usernameInput = document.getElementById('username');
+            const loginBtn = document.getElementById('loginBtn');
+
+            [usernameInput, passwordInput].forEach(input => {
+                input.addEventListener('input', function() {
+                    hideError(this);
+                });
+                input.addEventListener('blur', function() {
+                    if (this.value.trim() !== '') {
+                        if (this.id === 'username' && this.value.includes('@')) {
+                            if (!isValidEmail(this.value)) {
+                                showError(this, '请输入有效的邮箱地址');
+                            }
+                        }
+                        if (this.id === 'password' && this.value.length < 6) {
+                            showError(this, '密码长度不能少于6位');
+                        }
+                    }
+                });
+            });
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                let isValid = true;
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                if (username === '') {
+                    showError(usernameInput, '用户名/邮箱不能为空');
+                    isValid = false;
+                } else if (username.includes('@') && !isValidEmail(username)) {
+                    showError(usernameInput, '请输入有效的邮箱地址');
+                    isValid = false;
+                }
+
+                if (password === '') {
+                    showError(passwordInput, '密码不能为空');
+                    isValid = false;
+                } else if (password.length < 6) {
+                    showError(passwordInput, '密码长度不能少于6位');
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    setButtonLoading(loginBtn, true);
+                    setTimeout(() => {
+                        showLoginSuccess('密码');
+                    }, 1500);
+                }
+            });
+
+            const phoneNumberInput = document.getElementById('phoneNumber');
+            const verifyCodeInput = document.getElementById('verifyCode');
+            const sendCodeBtn = document.getElementById('sendCodeBtn');
+            const phoneLoginForm = document.getElementById('phoneLoginForm');
+            const phoneLoginBtn = document.getElementById('phoneLoginBtn');
+            const agreeTerms = document.getElementById('agreeTerms');
+
+            let loginAttempts = 0;
+            const maxAttempts = 5;
+            let isLocked = false;
+
+            phoneNumberInput.addEventListener('input', function() {
+                hideError(this);
+                this.value = this.value.replace(/\D/g, '').slice(0, 11);
+            });
+
+            verifyCodeInput.addEventListener('input', function() {
+                hideError(this);
+                this.value = this.value.replace(/\D/g, '').slice(0, 6);
+            });
+
+            sendCodeBtn.addEventListener('click', function() {
+                if (isLocked) {
+                    showError(phoneNumberInput, '操作过于频繁，请稍后再试');
+                    return;
+                }
+
+                const phoneNumber = phoneNumberInput.value.trim();
+                if (phoneNumber === '') {
+                    showError(phoneNumberInput, '请输入手机号码');
+                    phoneNumberInput.focus();
+                    return;
+                }
+                if (!isValidPhone(phoneNumber)) {
+                    showError(phoneNumberInput, '请输入有效的手机号码');
+                    phoneNumberInput.focus();
+                    return;
+                }
+
+                this.disabled = true;
+                let countdown = 60;
+                this.textContent = `重新发送(${countdown}s)`;
+                
+                const timer = setInterval(() => {
+                    countdown--;
+                    this.textContent = `重新发送(${countdown}s)`;
+                    if (countdown <= 0) {
+                        clearInterval(timer);
+                        this.disabled = false;
+                        this.textContent = '获取验证码';
+                    }
+                }, 1000);
+
+                alert('验证码已发送，测试验证码为：123456');
+            });
+
+            phoneLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (isLocked) {
+                    showError(phoneNumberInput, '账号已被锁定，请15分钟后再试');
+                    return;
+                }
+
+                let isValid = true;
+                const phoneNumber = phoneNumberInput.value.trim();
+                const verifyCode = verifyCodeInput.value.trim();
+
+                if (phoneNumber === '') {
+                    showError(phoneNumberInput, '请输入手机号码');
+                    isValid = false;
+                } else if (!isValidPhone(phoneNumber)) {
+                    showError(phoneNumberInput, '请输入有效的手机号码');
+                    isValid = false;
+                }
+
+                if (verifyCode === '') {
+                    showError(verifyCodeInput, '请输入验证码');
+                    isValid = false;
+                } else if (verifyCode.length !== 6) {
+                    showError(verifyCodeInput, '验证码为6位数字');
+                    isValid = false;
+                }
+
+                if (!agreeTerms.checked) {
+                    alert('请先阅读并同意服务条款和隐私政策');
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    loginAttempts++;
+                    if (loginAttempts >= maxAttempts) {
+                        isLocked = true;
+                        showError(verifyCodeInput, '错误次数过多，请15分钟后再试');
+                        setTimeout(() => {
+                            isLocked = false;
+                            loginAttempts = 0;
+                        }, 15 * 60 * 1000);
+                        return;
+                    }
+
+                    setButtonLoading(phoneLoginBtn, true);
+                    
+                    setTimeout(() => {
+                        if (verifyCode === '123456') {
+                            showLoginSuccess('手机验证码');
+                        } else {
+                            setButtonLoading(phoneLoginBtn, false);
+                            showError(verifyCodeInput, '验证码错误');
+                        }
+                    }, 1500);
+                }
+            });
+
+            function setButtonLoading(button, isLoading) {
+                const btnText = button.querySelector('.btn-text');
+                const loadingIcon = button.querySelector('.loading-icon');
+                
+                if (isLoading) {
+                    btnText.textContent = '登录中...';
+                    loadingIcon.classList.remove('hidden');
+                    button.disabled = true;
+                    button.classList.add('opacity-75');
+                } else {
+                    btnText.textContent = '登录';
+                    loadingIcon.classList.add('hidden');
+                    button.disabled = false;
+                    button.classList.remove('opacity-75');
+                }
+            }
+
+            function showLoginSuccess(loginType) {
+                const buttons = [loginBtn, phoneLoginBtn];
+                buttons.forEach(btn => {
+                    const btnText = btn.querySelector('.btn-text');
+                    const loadingIcon = btn.querySelector('.loading-icon');
+                    btnText.textContent = '登录成功';
+                    loadingIcon.classList.add('hidden');
+                    btn.classList.add('bg-success');
+                    btn.classList.remove('bg-primary');
+                });
+                
+                setTimeout(() => {
+                    alert(`${loginType}登录成功！\n登录时间：${new Date().toLocaleString()}`);
+                    window.location.href = '#';
+                }, 1500);
+            }
+        });
+    </script>
+</body>
+</html>
